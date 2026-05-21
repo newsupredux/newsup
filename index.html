@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NewsUp — Play the Facts</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#f9f9f7;
+  --white:#ffffff;
+  --border:#e8e8e4;
+  --border2:#d4d4cc;
+  --text:#111110;
+  --sub:#6b6b64;
+  --hint:#a0a098;
+  --blue:#1652f0;
+  --blue-light:#eef2fe;
+  --blue-mid:#c7d4fc;
+  --green:#0a9b5c;
+  --green-light:#e6f7f0;
+  --red:#d93025;
+  --red-light:#fdecea;
+  --gold:#e8a200;
+  --r:10px;
+  --r-sm:7px;
+}
+body{font-family:'IBM Plex Sans',sans-serif;background:var(--bg);color:var(--text);font-size:14px;line-height:1.5;min-height:100vh}
+
+.app{max-width:420px;margin:0 auto;padding:0 0 80px}
+
+.topnav{background:var(--white);border-bottom:1px solid var(--border);padding:10px 14px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:10}
+.logo{font-size:17px;font-weight:600;letter-spacing:-.3px;display:flex;align-items:center;gap:6px}
+.logo-dot{width:8px;height:8px;background:var(--blue);border-radius:50%}
+.nav-stats{display:flex;align-items:center;gap:12px}
+.nav-stat{display:flex;align-items:center;gap:5px;font-size:13px;font-weight:500}
+.avatar{width:32px;height:32px;border-radius:50%;background:var(--blue);display:flex;align-items:center;justify-content:center;color:#fff;font-size:11px;font-weight:600;letter-spacing:.5px;flex-shrink:0}
+
+.filter-row{background:var(--white);border-bottom:1px solid var(--border);padding:8px 14px;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
+.filter-row::-webkit-scrollbar{display:none}
+.pill{flex-shrink:0;padding:5px 12px;border-radius:99px;font-size:12px;font-weight:500;border:1px solid var(--border);background:transparent;color:var(--sub);cursor:pointer;transition:all .12s;font-family:'IBM Plex Sans',sans-serif}
+.pill.active{background:var(--blue);border-color:var(--blue);color:#fff}
+.pill:hover:not(.active){border-color:var(--border2);color:var(--text)}
+
+.content{padding:10px 14px}
+
+.ai-box{background:var(--white);border:1px solid var(--border);border-radius:var(--r);padding:14px;margin-bottom:10px}
+.ai-box-header{display:flex;align-items:center;gap:7px;font-weight:600;font-size:13px;margin-bottom:10px;color:var(--text)}
+.ai-dot{width:16px;height:16px;background:var(--blue);border-radius:4px;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:9px;color:#fff}
+.ai-input{width:100%;padding:8px 10px;border:1px solid var(--border);border-radius:var(--r-sm);font-family:'IBM Plex Sans',sans-serif;font-size:13px;outline:none;background:var(--bg);color:var(--text);transition:border-color .12s}
+.ai-input:focus{border-color:var(--blue)}
+.ai-input::placeholder{color:var(--hint)}
+.ai-input:disabled{opacity:.5;cursor:not-allowed}
+.ai-btn{margin-top:7px;width:100%;padding:8px;border-radius:var(--r-sm);background:var(--blue);border:none;color:#fff;font-family:'IBM Plex Sans',sans-serif;font-size:13px;font-weight:600;cursor:pointer;transition:opacity .12s}
+.ai-btn:hover{opacity:.87}
+.ai-btn:disabled{opacity:.4;cursor:not-allowed}
+.ai-status{font-size:11px;color:var(--hint);text-align:center;margin-top:5px;min-height:14px}
+.api-key-row{display:flex;gap:6px;margin-top:7px}
+.api-key-input{flex:1;padding:7px 10px;border:1px solid var(--border);border-radius:var(--r-sm);font-family:'IBM Plex Mono',monospace;font-size:11px;outline:none;background:var(--bg);color:var(--text);transition:border-color .12s}
+.api-key-input:focus{border-color:var(--blue)}
+.api-key-input::placeholder{color:var(--hint)}
+.api-key-btn{padding:7px 12px;border-radius:var(--r-sm);background:var(--bg);border:1px solid var(--border);font-family:'IBM Plex Sans',sans-serif;font-size:12px;font-weight:500;cursor:pointer;color:var(--sub);white-space:nowrap;transition:all .12s}
+.api-key-btn:hover{border-color:var(--blue);color:var(--blue)}
+.api-key-note{font-size:10px;color:var(--hint);margin-top:5px;line-height:1.4}
+
+.qcard{background:var(--white);border:1px solid var(--border);border-radius:var(--r);margin-bottom:8px;overflow:hidden}
+.qcard.answered{opacity:.65}
+.qcard-head{padding:11px 13px 0;display:flex;align-items:center;justify-content:space-between}
+.cat-badge{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:500;color:var(--sub)}
+.live-badge{display:inline-flex;align-items:center;gap:4px;font-size:11px;color:var(--sub)}
+.live-dot{width:6px;height:6px;border-radius:50%;background:#e03}
+.qcard-q{padding:8px 13px 10px;font-size:15px;font-weight:600;line-height:1.35;color:var(--text)}
+
+.choices{padding:0 10px 10px;display:flex;flex-direction:column;gap:5px}
+.choice-btn{width:100%;padding:10px 12px;border-radius:var(--r-sm);border:1px solid var(--border);background:var(--white);font-family:'IBM Plex Sans',sans-serif;font-size:13px;font-weight:500;color:var(--text);cursor:pointer;transition:all .12s;text-align:left;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.choice-btn:hover:not([disabled]){border-color:var(--blue);background:var(--blue-light)}
+.choice-btn.correct{border-color:var(--green);background:var(--green-light)}
+.choice-btn.wrong{border-color:var(--red);background:var(--red-light)}
+.choice-btn.other-correct{border-color:var(--green);background:var(--green-light)}
+.choice-meta{display:flex;align-items:center;gap:5px;flex-shrink:0}
+.choice-pct{font-family:'IBM Plex Mono',monospace;font-size:11px;font-weight:500;color:var(--sub)}
+.choice-icon{font-size:13px}
+
+.crowd-section{padding:2px 10px 8px}
+.crowd-row{display:flex;align-items:center;gap:8px;margin-bottom:5px}
+.crowd-label{font-size:11px;color:var(--sub);flex:0 0 90px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.crowd-bar-wrap{flex:1;height:4px;border-radius:99px;background:var(--border);overflow:hidden}
+.crowd-bar-fill{height:100%;background:var(--blue);border-radius:99px;transition:width .4s}
+.crowd-pct-val{font-family:'IBM Plex Mono',monospace;font-size:10px;color:var(--sub);width:28px;text-align:right}
+
+.confidence-row{padding:8px 10px;border-top:1px solid var(--border);display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.conf-label{font-size:11px;color:var(--sub);flex-shrink:0}
+.conf-btns{display:flex;gap:5px}
+.conf-btn{padding:4px 10px;border-radius:99px;font-size:11px;font-weight:500;border:1px solid var(--border);background:transparent;cursor:pointer;color:var(--sub);font-family:'IBM Plex Sans',sans-serif;transition:all .12s}
+.conf-btn:hover,.conf-btn.active{background:var(--blue);border-color:var(--blue);color:#fff}
+
+.explanation{border-top:1px solid var(--border);padding:10px 13px;font-size:12px;color:var(--sub);line-height:1.55}
+.explain-result{display:flex;align-items:center;gap:5px;font-size:12px;font-weight:600;margin-bottom:5px}
+.explain-result.win{color:var(--green)}
+.explain-result.lose{color:var(--red)}
+.explain-src{margin-top:6px;font-size:11px;color:var(--hint)}
+
+.lb-podium{display:flex;align-items:flex-end;justify-content:center;gap:8px;padding:20px 14px 14px}
+.lb-player{display:flex;flex-direction:column;align-items:center;gap:5px}
+.lb-player.rank1{order:2}
+.lb-player.rank2{order:1}
+.lb-player.rank3{order:3}
+.lb-av-wrap{border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:600}
+.lb-av-lg{width:54px;height:54px;font-size:14px;background:var(--blue);color:#fff;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:600}
+.lb-av-sm{width:42px;height:42px;font-size:12px;background:var(--border);color:var(--sub);border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:600}
+.lb-pname{font-size:11px;font-weight:500;color:var(--sub)}
+.lb-ppts{font-family:'IBM Plex Mono',monospace;font-size:12px;font-weight:500}
+.lb-list{padding:0 14px}
+.lb-row{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:var(--r-sm);margin-bottom:4px;border:1px solid var(--border);background:var(--white)}
+.lb-row.you{background:var(--blue-light);border-color:var(--blue-mid)}
+.lb-rn{font-family:'IBM Plex Mono',monospace;font-size:12px;font-weight:500;width:20px;color:var(--hint)}
+.lb-rav{width:26px;height:26px;border-radius:50%;background:var(--border);display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:600;flex-shrink:0;color:var(--sub)}
+.lb-rav.you{background:var(--blue);color:#fff}
+.lb-rname{flex:1;font-size:13px;font-weight:500}
+.lb-rname.you{color:var(--blue)}
+.lb-rpts{font-family:'IBM Plex Mono',monospace;font-size:12px;font-weight:500;color:var(--sub)}
+
+.rewards-wrap{padding:0 14px}
+.rewards-bal{background:var(--blue);border-radius:var(--r);padding:16px;margin-bottom:10px;color:#fff}
+.rewards-bal .lbl{font-size:11px;opacity:.7;text-transform:uppercase;letter-spacing:.06em}
+.rewards-bal-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:4px}
+.rewards-bal .val-num{font-family:'IBM Plex Mono',monospace;font-size:28px;font-weight:500;line-height:1}
+.rewards-bal .val-unit{font-size:13px;opacity:.7;margin-left:5px}
+.hist-btn{padding:5px 12px;border-radius:99px;border:1px solid rgba(255,255,255,.35);background:transparent;color:#fff;font-size:11px;font-weight:500;cursor:pointer;font-family:'IBM Plex Sans',sans-serif}
+.reward-item{display:flex;align-items:center;gap:10px;padding:11px 12px;border-radius:var(--r-sm);border:1px solid var(--border);background:var(--white);margin-bottom:5px}
+.reward-ico{width:30px;height:30px;border-radius:8px;background:var(--bg);display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0}
+.reward-name{font-size:13px;font-weight:500}
+.reward-tag{font-size:11px;color:var(--sub)}
+.redeem-btn{margin-left:auto;padding:5px 11px;border-radius:99px;border:1px solid var(--border);background:transparent;font-size:11px;font-weight:600;color:var(--blue);cursor:pointer;font-family:'IBM Plex Sans',sans-serif;flex-shrink:0;transition:all .12s;white-space:nowrap}
+.redeem-btn:hover{background:var(--blue);border-color:var(--blue);color:#fff}
+
+.profile-wrap{padding:0 14px}
+.profile-header{display:flex;align-items:center;gap:11px;background:var(--white);border:1px solid var(--border);border-radius:var(--r);padding:14px;margin-bottom:10px}
+.profile-av{width:46px;height:46px;border-radius:50%;background:var(--blue);display:flex;align-items:center;justify-content:center;color:#fff;font-size:14px;font-weight:600;flex-shrink:0}
+.profile-name{font-size:15px;font-weight:600}
+.profile-sub{font-size:12px;color:var(--sub);margin-top:1px}
+.edit-btn{margin-left:auto;padding:5px 11px;border-radius:99px;border:1px solid var(--border);background:transparent;font-size:11px;color:var(--sub);cursor:pointer;font-family:'IBM Plex Sans',sans-serif}
+.profile-grid{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:6px;margin-bottom:10px}
+.pstat{background:var(--white);border:1px solid var(--border);border-radius:var(--r-sm);padding:10px 8px;text-align:center}
+.pstat-val{font-family:'IBM Plex Mono',monospace;font-size:16px;font-weight:500;color:var(--text)}
+.pstat-lbl{font-size:10px;color:var(--hint);margin-top:2px;text-transform:uppercase;letter-spacing:.04em}
+.cat-strength{background:var(--white);border:1px solid var(--border);border-radius:var(--r);padding:14px;margin-bottom:10px}
+.cs-title{font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--sub);margin-bottom:10px}
+.cs-row{display:flex;align-items:center;gap:8px;margin-bottom:7px}
+.cs-name{font-size:12px;width:56px;flex-shrink:0;color:var(--sub)}
+.cs-bar-wrap{flex:1;height:5px;border-radius:99px;background:var(--border);overflow:hidden}
+.cs-bar-fill{height:100%;border-radius:99px}
+.cs-pct{font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--sub);width:30px;text-align:right;flex-shrink:0}
+
+.bottomnav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:420px;background:var(--white);border-top:1px solid var(--border);padding:6px 14px 10px}
+.tabs{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:2px}
+.tab{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 4px;border-radius:var(--r-sm);border:none;background:transparent;cursor:pointer;transition:all .12s;font-family:'IBM Plex Sans',sans-serif;font-size:10px;font-weight:500;color:var(--hint)}
+.tab.active{color:var(--blue)}
+.tab svg{width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:1.8}
+
+.page{display:none}.page.active{display:block}
+.section-label{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.07em;color:var(--hint);padding:10px 0 6px}
+.empty{text-align:center;padding:40px 20px;color:var(--hint);font-size:13px}
+.empty-icon{font-size:28px;margin-bottom:6px}
+
+@media(max-width:440px){.app{max-width:100%}.bottomnav{max-width:100%}}
+</style>
+</head>
+<body>
+<div class="app">
+
+<div class="topnav">
+  <div class="logo"><div class="logo-dot"></div>NewsUp</div>
+  <div class="nav-stats">
+    <div class="nav-stat"><span>🔥</span><span id="nav-streak">5</span></div>
+    <div class="nav-stat"><span>⭐</span><span id="nav-pts">1,240</span></div>
+    <div class="avatar">AS</div>
+  </div>
+</div>
+
+<!-- HOME -->
+<div class="page active" id="page-Home">
+  <div class="filter-row" id="filters"></div>
+  <div class="content">
+
+    <div class="ai-box">
+      <div class="ai-box-header"><div class="ai-dot">✦</div>AI Question Generator</div>
+      <input class="ai-input" id="ai-topic" type="text" placeholder="Any topic — tariffs, space, elections…" maxlength="80">
+      <div class="api-key-row">
+        <input class="api-key-input" id="api-key-input" type="password" placeholder="Paste Anthropic API key (sk-ant-…)">
+        <button class="api-key-btn" onclick="saveKey()">Save key</button>
+      </div>
+      <div class="api-key-note">Your key is stored only in your browser. Get one free at <a href="https://console.anthropic.com" target="_blank" style="color:var(--blue)">console.anthropic.com</a></div>
+      <button class="ai-btn" id="ai-btn" onclick="generateAIQuestion()">Generate question</button>
+      <div class="ai-status" id="ai-status"></div>
+    </div>
+
+    <div id="questions-list"></div>
+  </div>
+</div>
+
+<!-- LEADERBOARD -->
+<div class="page" id="page-Leaderboard">
+  <div class="lb-podium" id="lb-podium"></div>
+  <div class="lb-list" id="lb-list"></div>
+</div>
+
+<!-- REWARDS -->
+<div class="page" id="page-Rewards">
+  <div class="rewards-wrap">
+    <br>
+    <div class="rewards-bal">
+      <div class="rewards-bal-row">
+        <div class="lbl">Your Points</div>
+        <button class="hist-btn">History</button>
+      </div>
+      <span class="val-num" id="rewards-pts">1,240</span><span class="val-unit">pts</span>
+    </div>
+    <div class="section-label">Redeem</div>
+    <div id="rewards-list"></div>
+  </div>
+</div>
+
+<!-- PROFILE -->
+<div class="page" id="page-Profile">
+  <div class="profile-wrap">
+    <br>
+    <div class="profile-header">
+      <div class="profile-av">AS</div>
+      <div>
+        <div class="profile-name">@you</div>
+        <div class="profile-sub">Member since April 2024</div>
+      </div>
+      <button class="edit-btn">Edit</button>
+    </div>
+    <div class="profile-grid">
+      <div class="pstat"><div class="pstat-val" id="p-pts">1,240</div><div class="pstat-lbl">Points</div></div>
+      <div class="pstat"><div class="pstat-val" id="p-acc">--</div><div class="pstat-lbl">Accuracy</div></div>
+      <div class="pstat"><div class="pstat-val" id="p-ans">0</div><div class="pstat-lbl">Answered</div></div>
+      <div class="pstat"><div class="pstat-val" style="color:var(--gold)">5🔥</div><div class="pstat-lbl">Streak</div></div>
+    </div>
+    <div class="cat-strength">
+      <div class="cs-title">Category Strength</div>
+      <div id="cat-strength-list"></div>
+    </div>
+  </div>
+</div>
+
+</div>
+
+<!-- BOTTOM NAV -->
+<div class="bottomnav">
+  <div class="tabs">
+    <button class="tab active" onclick="setTab('Home',this)">
+      <svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>Home
+    </button>
+    <button class="tab" onclick="setTab('Leaderboard',this)">
+      <svg viewBox="0 0 24 24"><polyline points="18 20 18 10"/><polyline points="12 20 12 4"/><polyline points="6 20 6 14"/></svg>Ranks
+    </button>
+    <button class="tab" onclick="setTab('Rewards',this)">
+      <svg viewBox="0 0 24 24"><path d="M20 12v10H4V12"/><path d="M22 7H2v5h20V7z"/><path d="M12 22V7"/><path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z"/><path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"/></svg>Rewards
+    </button>
+    <button class="tab" onclick="setTab('Profile',this)">
+      <svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>Profile
+    </button>
+  </div>
+</div>
+
+<script>
+const QUESTIONS = [
+  {id:1,category:"World",live:true,time:"2h ago",question:"What is the capital of Iran?",choices:["Tehran","Isfahan","Shiraz","Tabriz"],correct:"Tehran",explanation:"Tehran has been the capital of Iran since 1796 and is its largest city.",crowd:[68,14,10,8],source:"World context"},
+  {id:2,category:"Sports",live:true,time:"Live",question:"Who is leading the Masters Tournament?",choices:["Rory McIlroy","Scottie Scheffler","Ludvig Åberg","Collin Morikawa"],correct:"Rory McIlroy",explanation:"Rory McIlroy leads heading into the final round at Augusta National.",crowd:[72,18,6,4],source:"ESPN"},
+  {id:3,category:"Business",live:false,time:"1h ago",question:"What does GDP measure?",choices:["Total economic output","Population growth","Trade volume only","Government revenue"],correct:"Total economic output",explanation:"GDP measures the total monetary value of all goods and services produced in an economy.",crowd:[57,16,12,15],source:"Economic basics"},
+  {id:4,category:"Politics",live:false,time:"3h ago",question:"How many justices serve on the U.S. Supreme Court?",choices:["9","7","11","13"],correct:"9",explanation:"The Supreme Court has consisted of nine justices since 1869.",crowd:[72,7,9,12],source:"Civics"},
+  {id:5,category:"Science",live:false,time:"4h ago",question:"What gas do plants absorb during photosynthesis?",choices:["Carbon dioxide","Oxygen","Nitrogen","Hydrogen"],correct:"Carbon dioxide",explanation:"Plants absorb CO₂ and use sunlight energy to convert it into glucose and oxygen.",crowd:[63,22,9,6],source:"Science basics"},
+  {id:6,category:"World",live:false,time:"2h ago",question:"What is the primary purpose of NATO?",choices:["Collective defense","Trade regulation","Climate enforcement","Currency management"],correct:"Collective defense",explanation:"NATO is a military alliance whose core purpose is mutual defense under Article 5.",crowd:[54,18,14,14],source:"Global affairs"},
+];
+
+const FILTERS=["All","Trending","World","Politics","Business","Sports","Science"];
+const CAT_ICONS={World:"🌐",Politics:"🏛️",Business:"💰",Sports:"⚽",Science:"🔬",default:"📰"};
+const LEADERBOARD=[
+  {handle:"@alex88",pts:2450,init:"AL",rank:1},
+  {handle:"@sam_p",pts:2120,init:"SP",rank:2},
+  {handle:"@mike23",pts:1980,init:"MI",rank:3},
+  {handle:"@jordan24",pts:1750,init:"JO",rank:4},
+  {handle:"@newsfan",pts:1640,init:"NF",rank:5},
+  {handle:"@casey.b",pts:1420,init:"CB",rank:6},
+  {handle:"You",pts:1240,init:"AS",rank:7,you:true},
+  {handle:"@jointhrive",pts:1100,init:"JT",rank:8},
+];
+const REWARDS=[
+  {icon:"🅰️",name:"$5 Amazon Gift Card",tag:"Popular",cost:"1,000 pts"},
+  {icon:"☕",name:"$5 Starbucks Card",tag:"Popular",cost:"1,000 pts"},
+  {icon:"🏆",name:"Sweepstakes Entry",tag:"Low cost",cost:"100 pts"},
+  {icon:"🎁",name:"$25 Gift Card",tag:"Best value",cost:"4,500 pts"},
+];
+
+let questions=[...QUESTIONS];
+let answered={};
+let confidence={};
+let points=1240;
+let activeFilter="All";
+let nextId=100;
+let apiKey=localStorage.getItem('newsup_apikey')||'';
+
+function fmt(n){return Number(n).toLocaleString()}
+
+function saveKey(){
+  const val=document.getElementById('api-key-input').value.trim();
+  if(val){apiKey=val;localStorage.setItem('newsup_apikey',val);document.getElementById('ai-status').textContent='✓ Key saved';setTimeout(()=>document.getElementById('ai-status').textContent='',2000);}
+}
+
+function buildFilters(){
+  document.getElementById('filters').innerHTML=FILTERS.map(f=>
+    `<button class="pill${f===activeFilter?' active':''}" onclick="setFilter('${f}')">${f}</button>`
+  ).join('');
+}
+
+function setFilter(f){activeFilter=f;buildFilters();renderQuestions();}
+
+function visibleQ(){
+  if(activeFilter==='All'||activeFilter==='Trending')return questions;
+  return questions.filter(q=>q.category===activeFilter);
+}
+
+function renderQuestions(){
+  const qs=visibleQ();
+  const el=document.getElementById('questions-list');
+  if(!qs.length){el.innerHTML=`<div class="empty"><div class="empty-icon">📭</div>No questions for this filter yet.</div>`;return;}
+  el.innerHTML=qs.map(buildQCard).join('');
+}
+
+function buildQCard(q){
+  const ans=answered[q.id];
+  const rev=ans&&ans.revealed;
+  const icon=CAT_ICONS[q.category]||CAT_ICONS.default;
+  const liveBadge=q.live||q.time==='Live'
+    ?`<span class="live-badge"><span class="live-dot"></span>Live</span>`
+    :`<span class="live-badge"><span class="live-dot" style="background:var(--hint)"></span>${q.time}</span>`;
+
+  const choicesHtml=q.choices.map((c,i)=>{
+    let cls='choice-btn';
+    let iconHtml='';
+    if(rev){
+      if(c===q.correct&&ans.selected===c){cls+=' correct';iconHtml='<span class="choice-icon">✓</span>';}
+      else if(c===q.correct){cls+=' other-correct';iconHtml='<span class="choice-icon">✓</span>';}
+      else if(ans.selected===c){cls+=' wrong';iconHtml='<span class="choice-icon">✗</span>';}
+    }
+    const pct=rev?`<span class="choice-pct">${q.crowd[i]}%</span>`:'';
+    return `<button class="${cls}" onclick="answer(${q.id},${JSON.stringify(c)})">
+      <span>${c}</span>
+      <span class="choice-meta">${pct}${iconHtml}</span>
+    </button>`;
+  }).join('');
+
+  const crowdHtml=rev?`<div class="crowd-section">${q.choices.map((c,i)=>`
+    <div class="crowd-row">
+      <span class="crowd-label">${c}</span>
+      <div class="crowd-bar-wrap"><div class="crowd-bar-fill" style="width:${q.crowd[i]}%"></div></div>
+      <span class="crowd-pct-val">${q.crowd[i]}%</span>
+    </div>`).join('')}</div>`:'';
+
+  const confHtml=!rev?`<div class="confidence-row">
+    <span class="conf-label">Confidence:</span>
+    <div class="conf-btns">
+      <button class="conf-btn${confidence[q.id]==='low'?' active':''}" onclick="setConf(${q.id},'low')">Low 1×</button>
+      <button class="conf-btn${confidence[q.id]==='med'?' active':''}" onclick="setConf(${q.id},'med')">Med 1.5×</button>
+      <button class="conf-btn${confidence[q.id]==='high'?' active':''}" onclick="setConf(${q.id},'high')">High 2×</button>
+    </div>
+  </div>`:'';
+
+  let explainHtml='';
+  if(rev){
+    const won=ans.selected===q.correct;
+    const mult=confidence[q.id]==='high'?2:confidence[q.id]==='med'?1.5:1;
+    const earned=won?Math.round(5*mult):1;
+    explainHtml=`<div class="explanation">
+      <div class="explain-result ${won?'win':'lose'}">${won?`✓ Correct! +${earned} points`:`✗ Incorrect. Answer: ${q.correct}`}</div>
+      <div>${q.explanation}</div>
+      <div class="explain-src">Source: ${q.source}</div>
+    </div>`;
+  }
+
+  return `<div class="qcard${rev?' answered':''}">
+    <div class="qcard-head">
+      <span class="cat-badge">${icon} ${q.category}</span>
+      ${liveBadge}
+    </div>
+    <div class="qcard-q">${q.question}</div>
+    <div class="choices">${choicesHtml}</div>
+    ${crowdHtml}${confHtml}${explainHtml}
+  </div>`;
+}
+
+function setConf(id,level){confidence[id]=level;renderQuestions();}
+
+function answer(id,choice){
+  if(answered[id]?.revealed)return;
+  const q=questions.find(q=>q.id===id);
+  if(!q)return;
+  answered[id]={selected:choice,correct:q.correct,revealed:true};
+  const won=choice===q.correct;
+  const mult=confidence[id]==='high'?2:confidence[id]==='med'?1.5:1;
+  points+=won?Math.round(5*mult):1;
+  updateStats();
+  renderQuestions();
+}
+
+function updateStats(){
+  const vals=Object.values(answered);
+  const acc=vals.length?Math.round(vals.filter(v=>v.selected===v.correct).length/vals.length*100):null;
+  document.getElementById('nav-pts').textContent=fmt(points);
+  document.getElementById('rewards-pts').textContent=fmt(points);
+  document.getElementById('p-pts').textContent=fmt(points);
+  document.getElementById('p-ans').textContent=vals.length;
+  document.getElementById('p-acc').textContent=acc!==null?acc+'%':'--';
+}
+
+async function generateAIQuestion(){
+  const topicEl=document.getElementById('ai-topic');
+  const btn=document.getElementById('ai-btn');
+  const status=document.getElementById('ai-status');
+  const topic=topicEl.value.trim();
+  if(!topic){topicEl.focus();topicEl.style.borderColor='var(--red)';setTimeout(()=>topicEl.style.borderColor='',1200);return;}
+  const key=apiKey||document.getElementById('api-key-input').value.trim();
+  if(!key){status.textContent='⚠ Paste your Anthropic API key above first';return;}
+  btn.disabled=true;status.textContent='Generating…';
+  try{
+    const resp=await fetch("https://api.anthropic.com/v1/messages",{
+      method:"POST",
+      headers:{"Content-Type":"application/json","x-api-key":key,"anthropic-version":"2023-06-01","anthropic-dangerous-direct-browser-access":"true"},
+      body:JSON.stringify({
+        model:"claude-sonnet-4-20250514",
+        max_tokens:600,
+        messages:[{role:"user",content:`Generate a news trivia question about: "${topic}". Respond ONLY with valid JSON (no markdown, no preamble), exactly this structure:\n{"category":"World|Politics|Business|Sports|Science","question":"...","choices":["A","B","C","D"],"correct":"A","explanation":"1-2 sentences.","crowd":[60,15,15,10],"source":"source name"}`}]
+      })
+    });
+    const data=await resp.json();
+    if(data.error){throw new Error(data.error.message);}
+    const raw=data.content.map(b=>b.text||'').join('').replace(/```json|```/g,'').trim();
+    const q=JSON.parse(raw);
+    q.id=nextId++;q.live=true;q.time="Just now";
+    if(!q.crowd||q.crowd.length!==4)q.crowd=[60,15,15,10];
+    questions.unshift(q);
+    topicEl.value='';
+    status.textContent='✓ Question added!';
+    setTimeout(()=>status.textContent='',2500);
+    if(activeFilter!=='All'&&activeFilter!=='Trending'&&activeFilter!==q.category)setFilter(q.category);
+    else renderQuestions();
+  }catch(e){
+    status.textContent='Error: '+(e.message||'try again');
+    setTimeout(()=>status.textContent='',4000);
+  }
+  btn.disabled=false;
+}
+
+function renderLeaderboard(){
+  const top3=LEADERBOARD.slice(0,3);
+  const medals=['🥇','🥈','🥉'];
+  document.getElementById('lb-podium').innerHTML=top3.map(p=>`
+    <div class="lb-player rank${p.rank}">
+      <span style="font-size:18px">${medals[p.rank-1]}</span>
+      <div class="${p.rank===1?'lb-av-lg':'lb-av-sm'}">${p.init}</div>
+      <div class="lb-pname">${p.handle}</div>
+      <div class="lb-ppts">${fmt(p.pts)}</div>
+    </div>`).join('');
+  document.getElementById('lb-list').innerHTML=LEADERBOARD.slice(3).map(p=>`
+    <div class="lb-row${p.you?' you':''}">
+      <span class="lb-rn">${p.rank}</span>
+      <div class="lb-rav${p.you?' you':''}">${p.init}</div>
+      <span class="lb-rname${p.you?' you':''}">${p.handle}</span>
+      <span class="lb-rpts">${fmt(p.pts)}</span>
+    </div>`).join('');
+}
+
+function renderRewards(){
+  document.getElementById('rewards-list').innerHTML=REWARDS.map(r=>`
+    <div class="reward-item">
+      <div class="reward-ico">${r.icon}</div>
+      <div><div class="reward-name">${r.name}</div><div class="reward-tag">${r.tag}</div></div>
+      <button class="redeem-btn">${r.cost}</button>
+    </div>`).join('');
+}
+
+function renderCatStrength(){
+  const cats=[{n:"Sports",v:92,c:"#0a9b5c"},{n:"World",v:78,c:"#1652f0"},{n:"Business",v:65,c:"#e8a200"},{n:"Politics",v:60,c:"#7c3aed"}];
+  document.getElementById('cat-strength-list').innerHTML=cats.map(c=>`
+    <div class="cs-row">
+      <span class="cs-name">${c.n}</span>
+      <div class="cs-bar-wrap"><div class="cs-bar-fill" style="width:${c.v}%;background:${c.c}"></div></div>
+      <span class="cs-pct">${c.v}%</span>
+    </div>`).join('');
+}
+
+function setTab(name,btn){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.getElementById('page-'+name).classList.add('active');
+  btn.classList.add('active');
+  if(name==='Leaderboard')renderLeaderboard();
+  if(name==='Rewards')renderRewards();
+}
+
+// init
+if(apiKey)document.getElementById('api-key-input').value='••••••••••••••••';
+buildFilters();
+renderQuestions();
+renderCatStrength();
+</script>
+</body>
+</html>
